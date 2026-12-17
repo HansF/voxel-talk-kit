@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0f1a1f">
+<title>Afstandsbediening</title>
+<style>
+  :root{--sky:#3e9cc1;--purple:#5b21b6;--green:#1f9d6a;--ink:#e8f0f3;--mute:#8aa3ad;--card:#18262d;--line:#25363e}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#0f1a1f;color:var(--ink);font:400 16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+  body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);user-select:none;-webkit-user-select:none}
+  header{padding:.9rem 1rem .6rem;display:grid;grid-template-columns:1fr auto;gap:.2rem .8rem;align-items:baseline}
+  #where{font-size:.8rem;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+  #title{grid-column:1;font-size:1.25rem;font-weight:700;line-height:1.2}
+  #clock{grid-row:1/3;grid-column:2;font:700 1.6rem/1 ui-monospace,monospace;color:var(--green);text-align:right}
+  #clock.late{color:#e0564f}
+  #clock small{display:block;font:400 .72rem system-ui;color:var(--mute);margin-top:.2rem}
+  #prog{display:flex;gap:4px;padding:0 1rem .7rem}
+  #prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+  #prog i.on{background:var(--sky)}
+  #dots{display:flex;gap:.4rem;padding:0 1rem .8rem;overflow-x:auto}
+  #dots button{flex:0 0 auto;min-width:2.6rem;height:2.6rem;border-radius:50%;border:2px solid var(--line);background:none;color:var(--ink);font-weight:700;font-size:1rem}
+  #dots button.cur{background:var(--purple);border-color:var(--purple)}
+  main{flex:1;display:grid;grid-template-rows:1fr auto;gap:.7rem;padding:0 1rem;min-height:0}
+  #pad{display:grid;grid-template-columns:1fr 2.2fr;gap:.7rem;min-height:9rem}
+  #pad button{border:0;border-radius:18px;font:800 1.5rem system-ui;color:#fff;touch-action:manipulation}
+  #prev{background:var(--card)} #next{background:var(--sky)}
+  #pad button:active{transform:scale(.97);filter:brightness(1.15)}
+  #pad small{display:block;font:500 .8rem system-ui;opacity:.85;margin-top:.3rem}
+  #video{background:var(--card);border-radius:18px;padding:.9rem 1rem;display:none}
+  #video.on{display:block}
+  #video b{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+  #vrow{display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr;gap:.5rem;margin:.6rem 0}
+  #vrow button{height:3.2rem;border:0;border-radius:12px;background:#22343c;color:var(--ink);font:700 1.05rem system-ui}
+  #vrow #vplay{background:var(--green);color:#fff;font-size:1.3rem}
+  #seek{width:100%;height:2.4rem;accent-color:var(--sky)}
+  #vtime{display:flex;justify-content:space-between;font:600 .85rem ui-monospace,monospace;color:var(--mute)}
+  details{margin:.2rem 1rem .9rem;background:var(--card);border-radius:14px;padding:.7rem .9rem;max-height:38vh;overflow:auto}
+  summary{font-weight:700;color:var(--mute);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+  #notes{font-size:.98rem;user-select:text;-webkit-user-select:text} #notes p{margin:.6rem 0} #notes blockquote{margin:.6rem 0;padding-left:.7rem;border-left:3px solid var(--sky);color:#cfe0e6}
+  #notes .klik{margin:.7rem 0;padding:.45rem .7rem;border-radius:8px;background:#6b4e12;color:#ffe6a8;font-weight:800} #notes .klik.volgende{background:#ffb020;color:#1a1200;font-size:1.1rem} #notes .klik.sluit{background:#33454d;color:#dbe7ec;font-weight:700}
+  #nbox{position:relative} #notes{padding-bottom:30vh} #notes .nu{background:#1f4a3a;border-radius:8px;padding:.4rem .6rem;box-shadow:inset 4px 0 0 var(--green)}
+  #conn{position:fixed;top:calc(env(safe-area-inset-top) + .3rem);left:50%;transform:translateX(-50%);font-size:.75rem;background:#e0564f;color:#fff;padding:.15rem .6rem;border-radius:99px;display:none}
+  #conn.show{display:block}
+  #warn{margin:0 1rem .7rem;background:#7a4b12;color:#ffe3b8;border-radius:12px;padding:.6rem .8rem;font-size:.9rem;display:none}
+  #warn.show{display:block}
+</style>
+</head>
+<body>
+  <div id="conn">Verbinding kwijt… opnieuw verbinden</div>
+  <header>
+    <div id="where">Verbinden…</div>
+    <div id="title"></div>
+    <div id="clock">0:00<small>van 20:00</small></div>
+  </header>
+  <div id="warn">Chrome blokkeert het geluid: klik één keer op het zaalscherm (of druk F voor volledig scherm). Daarna werkt alles vanaf de gsm.</div>
+  <div id="prog"></div>
+  <div id="dots"></div>
+  <main>
+    <div id="pad">
+      <button id="prev" aria-label="Terug">← Terug</button>
+      <button id="next" aria-label="Verder">Verder →<small id="hint"></small></button>
+    </div>
+    <section id="video">
+      <b>Video</b>
+      <div id="vrow">
+        <button data-by="-10">−10 s</button>
+        <button id="vplay">▶︎</button>
+        <button data-by="10">+10 s</button>
+        <button id="vclose">✕</button>
+      </div>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Positie in de video">
+      <div id="vtime"><span id="vcur">0:00</span><span id="vdur">0:00</span></div>
+    </section>
+  </main>
+  <details id="nbox" open><summary>Sprekersnotities</summary><div id="notes"></div></details>
+
+<script>
+const $ = s => document.querySelector(s);
+const T = new URLSearchParams(location.search).get('t') || '';
+const q = '?t=' + encodeURIComponent(T);
+let st = {}, seeking = false;
+
+function send(msg) {
+  navigator.vibrate?.(12);
+  fetch('/api/remote/cmd' + q, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) })
+    .catch(() => $('#conn').classList.add('show'));
+}
+const mm = s => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+$('#next').onclick = () => send({ cmd: 'next' });
+$('#prev').onclick = () => send({ cmd: 'prev' });
+$('#vplay').onclick = () => send({ cmd: 'toggle' });
+$('#vclose').onclick = () => send({ cmd: 'close' });
+document.querySelectorAll('#vrow [data-by]').forEach(b => b.onclick = () => send({ cmd: 'seekBy', by: +b.dataset.by }));
+const seek = $('#seek');
+seek.oninput = () => { seeking = true; $('#vcur').textContent = mm(seek.value / 1000 * (st.video?.d || 0)); };
+seek.onchange = () => { send({ cmd: 'seek', t: seek.value / 1000 * (st.video?.d || 0) }); setTimeout(() => seeking = false, 800); };
+
+// vegen over de knoppen: links = verder, rechts = terug
+let sx = null;
+$('#pad').addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive: true });
+$('#pad').addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 70) { e.preventDefault(); send({ cmd: dx < 0 ? 'next' : 'prev' }); } });
+
+function draw() {
+  const s = st;
+  $('#where').textContent = s.slide ? `${s.slide} / ${s.total} · ${s.where || ''}` : 'Titelscherm';
+  $('#title').textContent = s.title || s.title0 || '';
+  $('#prog').innerHTML = Array.from({ length: s.steps || 0 }, (_, i) => `<i class="${i < s.step ? 'on' : ''}"></i>`).join('');
+  $('#dots').innerHTML = Array.from({ length: s.total || 0 }, (_, i) => `<button class="${i + 1 === s.slide ? 'cur' : ''}" data-s="${i + 1}">${i + 1}</button>`).join('');
+  $('#dots').querySelectorAll('button').forEach(b => b.onclick = () => send({ cmd: 'go', slide: +b.dataset.s }));
+  $('#hint').textContent = s.video?.open ? (s.video.after ? 'sluit video' : 'stop video') : s.nextVideo ? 'start video' : s.step >= (s.steps || 0) ? 'volgende slide' : `stap ${(s.step || 0) + 1} van ${s.steps || 0}`;
+  if (s.notes !== undefined) volgNotities(s);
+  $('#warn').classList.toggle('show', !!s.blocked);
+  const v = s.video || {};
+  $('#video').classList.toggle('on', !!v.open);
+  $('#vplay').textContent = v.paused ? '▶︎' : '❚❚';
+  $('#vdur').textContent = mm(v.d);
+  if (!seeking) { seek.value = v.d ? v.t / v.d * 1000 : 0; $('#vcur').textContent = mm(v.t); }
+}
+// spreektekst volgt de klikken: stap n hoort bij de n-de [→]-alinea (zoals in het presentatorvenster)
+let notesHtml = null, notesStep = null;
+function volgNotities(s) {
+  const box = $('#notes'), scroll = $('#nbox'), nieuw = s.notes !== notesHtml;
+  if (nieuw) { box.innerHTML = notesHtml = s.notes; }
+  const stap = `${s.slide}.${s.step}.${s.na}`;
+  if (!nieuw && stap === notesStep) return;              // niet terugspringen als je zelf aan het scrollen bent
+  notesStep = stap;
+  let nu = null, n = 0;
+  for (const el of box.children) {
+    if (el.dataset.n) n = +el.dataset.n;
+    const marker = +el.dataset.n === s.cue, sluit = n === s.cue && el.classList.contains('sluit');
+    const film = !!box.querySelector(`.klik[data-n="${s.cue}"] + .sluit`);
+    el.classList.toggle('nu', s.cue > 0 && n === s.cue && !el.classList.contains('klik'));
+    el.classList.toggle('volgende', film && s.na !== 'klaar' ? sluit : +el.dataset.n === s.cue + 1);
+    if (s.na ? sluit : marker) nu = el;
+  }
+  scroll.scrollTo({ top: nu ? nu.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop - 8 : 0, behavior: 'smooth' });
+}
+$('#nbox').addEventListener('toggle', () => { notesStep = null; if (st.notes !== undefined) volgNotities(st); });
+function tick() {
+  const el = st.startedAt ? (Date.now() - st.startedAt) / 1000 : 0;
+  $('#clock').firstChild.textContent = mm(el);
+  $('#clock').classList.toggle('late', el > 20 * 60);
+}
+setInterval(tick, 1000);
+
+// toestand opvragen (polling werkt ook door een Cloudflare quick tunnel, SSE niet)
+let last = '', fails = 0;
+async function poll() {
+  try {
+    const r = await fetch('/api/remote/state' + q, { cache: 'no-store' });
+    if (r.status === 403) { $('#where').textContent = 'Ongeldige link: scan de QR-code opnieuw'; return setTimeout(poll, 5000); }
+    const txt = await r.text(); fails = 0; $('#conn').classList.remove('show');
+    if (txt !== last) { last = txt; const d = JSON.parse(txt); if (d && d.total) { st = d; draw(); tick(); } else $('#where').textContent = 'Wacht op de presentatie…'; }
+  } catch { if (++fails > 2) $('#conn').classList.add('show'); }
+  setTimeout(poll, document.hidden ? 3000 : 500);
+}
+poll();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = ''; } });
+</script>
+</body>
+</html>

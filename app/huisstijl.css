@@ -1,0 +1,45 @@
+/* Huisstijl in de kleuren en vormen van een Gentse overheidsorganisatie, bovenop style.css. Verwijder de <link> in index.html om terug te gaan naar de basis.
+   Overgenomen elementen: kleurtokens, ronde (pil-)knoppen met pijl, vlakke kaarten, vette onderstreepte links, geselecteerde tekst,
+   en een band van kleurige geometrische vormen (eigen ontwerp in dezelfde kleuren: tiles.svg). Lettertype: Fira Sans (staat in fonts/). */
+:root{
+  --ink:#23333a; --sky:#409ec6; --link:#0071a1; --brand:#007db3; --action:#5a0ec4; --action-dark:#440b92; --deep:#2d0762;
+  --green:#38ab30; --red:#f20f36; --yellow:#fab600; --orange:#f95706; --soft:#e6f5fc; --line:#c8ccce; --mist:#e5e8ea; --warm:#f95706;
+}
+::selection{background:#0071a1;color:#fff}
+
+/* knoppen: pil, vet, letterafstand, pijl */
+.go{border-radius:30px;padding:.55rem 2.2rem;min-height:3rem;letter-spacing:.025em;font-size:1.05rem;box-shadow:none;display:inline-flex;align-items:center;gap:.7rem;
+  transition:background-color .2s ease-in-out,box-shadow .1s ease-in-out}
+.go::after{content:"";width:1.1rem;height:1.1rem;background:currentColor;-webkit-mask:var(--arrow) center/contain no-repeat;mask:var(--arrow) center/contain no-repeat}
+.go:hover{background:var(--action-dark);transform:none;box-shadow:0 2px 8px #00679480}
+:root{--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 11h15.2l-5.6-5.6L14 4l8 8-8 8-1.4-1.4 5.6-5.6H3z'/%3E%3C/svg%3E")}
+.chip{border:2px solid var(--link);border-radius:30px;padding:.25rem .9rem}
+.chip:hover{background:var(--link)}
+#dots button{border-width:2px;font-weight:700}
+#dots button:hover{background:var(--soft)}
+
+/* links in de tekst: vet, donkerblauw, onderlijnd zoals op de site */
+#panel a,#notes a,#dossier a{color:var(--link);font-weight:700;text-decoration:none;border-bottom:2px solid var(--link)}
+#panel a:hover,#notes a:hover,#dossier a:hover{color:var(--ink);border-color:var(--ink)}
+
+/* kaarten: vlak, geen schaduw, de kleur zit in de rand links */
+.card{border-radius:.3rem;box-shadow:none}
+.card.green{border-color:var(--green)} .card.red{border-color:var(--red)}
+.facts strong{color:var(--brand)}
+
+/* paneel: de band van vormen vervangt de blauwe lijn bovenaan */
+#panel{border-top:0;border-radius:.4rem;padding-top:3.1rem;background:#fffffff2}
+#panel::before{content:"";position:absolute;left:0;right:0;top:0;height:1.5rem;background:url(tiles.svg) left center/auto 100% repeat-x;border-radius:.4rem .4rem 0 0;opacity:.95}
+#panel{position:absolute}
+
+/* titelscherm: de band onder de ondertitel, als op de homepage */
+#cover .tiles{width:min(22rem,60%);height:3.4rem;margin:0 0 2rem;background:url(tiles.svg) left top/auto 100% no-repeat}
+#cover .sub{margin-bottom:1.2rem}
+
+/* labels op de kaart en de klok: pil in plaats van afgeronde rechthoek */
+#where,#brand{border-radius:30px;padding-left:1rem;padding-right:1rem}
+.pin.lab{border-radius:30px}
+#clock{border-radius:30px}
+
+/* onderbalk: dunne lijn zoals de voettekst van de site */
+#bottom::before{content:"";position:absolute;left:2.2rem;right:2.2rem;bottom:0;border-top:1px solid var(--line);opacity:.0}
